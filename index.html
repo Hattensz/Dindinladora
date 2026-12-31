@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Dindinladora</title>
-<meta name="description" content="Controle de entradas e saídas com painel, filtros e calculadora, feito para uma pessoa.">
+<meta name="description" content="Controle de entradas e saídas com login, painel, filtros, calculadora e conquistas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -290,12 +290,118 @@ dialog::backdrop{background:rgba(10,12,40,.55)}
 
 footer{padding-block:1.5rem 2rem;color:var(--muted);font-size:.9rem}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* Login, conta e gamificação (versão Render) */
+.top-in{grid-template-columns:auto 1fr auto auto}
+.account-btn{width:auto;height:44px;border-radius:999px;padding:0 .85rem;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;font:600 .95rem var(--font-display);white-space:nowrap}
+.account-btn svg{flex:0 0 auto}
+.account-btn .who{max-width:9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){.account-btn .who{display:none}}
+@media (max-width:620px){.top-in{grid-template-columns:1fr auto auto}#nav{grid-column:1 / -1;order:4}}
+.auth-overlay{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;padding:1rem;overflow:auto}
+.auth-overlay[hidden]{display:none}
+.auth-card{width:min(430px,100%);background:var(--surface);border:2px solid var(--edge);border-radius:22px;box-shadow:6px 6px 0 var(--shadow-c);padding:1.6rem 1.4rem}
+.auth-brand{display:flex;align-items:center;gap:.6rem;font:700 1.6rem/1 var(--font-display);margin-bottom:.35rem}
+.auth-sub{color:var(--muted);margin-bottom:1.1rem}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-bottom:1rem}
+.auth-tabs button{font:inherit;font-weight:700;padding:.6rem;border:2px solid var(--edge);border-radius:12px;background:var(--surface-2);color:var(--ink);cursor:pointer}
+.auth-tabs button[aria-selected="true"]{background:var(--sun);color:#191b3b}
+.auth-field{display:grid;gap:.3rem;margin-bottom:.85rem}
+.auth-field label{font-weight:700;font-size:.92rem}
+.auth-field input{font:inherit;padding:.7rem .8rem;border:2px solid var(--edge);border-radius:12px;background:var(--surface);color:var(--ink);width:100%}
+.auth-err{color:var(--out-ink);font-weight:700;min-height:1.4em;margin:.2rem 0 .6rem}
+.auth-main{width:100%;justify-content:center}
+.auth-link{background:none;border:0;color:var(--blue-ink);font:inherit;font-weight:700;cursor:pointer;padding:.5rem 0;text-decoration:underline}
+.auth-note{color:var(--muted);font-size:.88rem;margin-top:.8rem}
+.recovery-code{font:700 1.35rem/1.3 ui-monospace,monospace;letter-spacing:.06em;text-align:center;background:var(--surface-2);border:2px dashed var(--edge);border-radius:14px;padding:1rem .5rem;margin:1rem 0;word-break:break-all}
+.game-head{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:baseline;justify-content:space-between}
+.game-level{font:700 1.25rem/1.2 var(--font-display)}
+.game-xpbar{height:16px;border:2px solid var(--edge);border-radius:999px;background:var(--surface-2);overflow:hidden;margin:.6rem 0 .35rem}
+.game-xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--in));border-radius:999px;transition:width .5s ease}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.7rem;margin-top:1rem}
+.game-box{border:2px solid var(--edge);border-radius:16px;padding:.85rem;background:var(--surface-2)}
+.game-box h3{font-size:1rem;margin-bottom:.55rem}
+.mission{display:grid;gap:.25rem;margin-bottom:.65rem}
+.mission .row{display:flex;justify-content:space-between;gap:.6rem;font-size:.92rem}
+.mission .bar{height:9px;border:1.5px solid var(--edge);border-radius:999px;overflow:hidden;background:var(--surface)}
+.mission .bar i{display:block;height:100%;background:var(--blue)}
+.badge-list{display:grid;gap:.5rem}
+.badge{display:flex;gap:.6rem;align-items:flex-start;font-size:.92rem}
+.badge .medal{flex:0 0 auto;width:30px;height:30px;border:2px solid var(--edge);border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--muted)}
+.badge.on .medal{background:var(--sun);color:#191b3b}
+.badge small{display:block;color:var(--muted)}
+.badge.off{opacity:.55}
 </style>
 <script>
 (function(){try{var t=localStorage.getItem('dindin:theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}})();
 </script>
 
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+
+<div class="auth-overlay" id="auth" role="dialog" aria-modal="true" aria-label="Entrar na Dindinladora">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <svg viewBox="0 0 40 40" width="42" height="42" aria-hidden="true"><circle cx="20" cy="20" r="17" class="coin-face"/><circle cx="14.5" cy="17" r="2.2" class="coin-ink"/><circle cx="25.5" cy="17" r="2.2" class="coin-ink"/><path d="M13 24c2 4 12 4 14 0" class="coin-smile"/></svg>
+      <span>Dindinladora</span>
+    </div>
+    <p class="auth-sub" id="auth-sub">Entre para ver seu dinheiro. Seus lançamentos ficam salvos na sua conta, no banco de dados.</p>
+
+    <div id="auth-main">
+      <div class="auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
+        <button type="button" id="tab-login" role="tab" aria-selected="true">Entrar</button>
+        <button type="button" id="tab-register" role="tab" aria-selected="false">Criar conta</button>
+      </div>
+      <form id="auth-form" novalidate>
+        <div class="auth-field" id="field-name" hidden>
+          <label for="auth-name">Seu nome</label>
+          <input id="auth-name" type="text" autocomplete="name" maxlength="80">
+        </div>
+        <div class="auth-field">
+          <label for="auth-email">E-mail</label>
+          <input id="auth-email" type="email" autocomplete="email" required>
+        </div>
+        <div class="auth-field">
+          <label for="auth-password">Senha</label>
+          <input id="auth-password" type="password" autocomplete="current-password" required minlength="8">
+        </div>
+        <p class="auth-err" id="auth-err" role="alert"></p>
+        <button type="submit" class="btn btn-in auth-main" id="auth-submit">Entrar</button>
+      </form>
+      <button type="button" class="auth-link" id="auth-forgot">Esqueci minha senha</button>
+      <p class="auth-note">Sua senha nunca fica salva em texto puro: o banco guarda só uma versão embaralhada dela (hash), que nem a dona do site consegue desfazer. Se o servidor estava dormindo, o primeiro acesso pode demorar até 1 minuto.</p>
+    </div>
+
+    <div id="auth-reset" hidden>
+      <h2 style="font-size:1.3rem;margin-bottom:.4rem">Recuperar a conta</h2>
+      <p class="auth-sub">Use o código de recuperação que você guardou ao criar a conta.</p>
+      <form id="reset-form" novalidate>
+        <div class="auth-field">
+          <label for="reset-email">E-mail</label>
+          <input id="reset-email" type="email" autocomplete="email" required>
+        </div>
+        <div class="auth-field">
+          <label for="reset-code">Código de recuperação</label>
+          <input id="reset-code" type="text" autocomplete="off" placeholder="XXXX-XXXX-XXXX" required>
+        </div>
+        <div class="auth-field">
+          <label for="reset-password">Nova senha (mínimo 8 caracteres)</label>
+          <input id="reset-password" type="password" autocomplete="new-password" required minlength="8">
+        </div>
+        <p class="auth-err" id="reset-err" role="alert"></p>
+        <button type="submit" class="btn btn-in auth-main" id="reset-submit">Trocar a senha e entrar</button>
+      </form>
+      <button type="button" class="auth-link" id="reset-back">Voltar para entrar</button>
+    </div>
+
+    <div id="auth-recovery" hidden>
+      <h2 style="font-size:1.3rem;margin-bottom:.4rem">Guarde seu código de recuperação</h2>
+      <p>Ele é o único jeito de recuperar a conta se você esquecer a senha. Ele aparece só agora, então anote ou tire um print e guarde num lugar seguro.</p>
+      <p class="recovery-code" id="recovery-code"></p>
+      <button type="button" class="btn btn-in auth-main" id="recovery-ok">Guardei, pode entrar</button>
+    </div>
+  </div>
+</div>
 
 <header class="top">
   <div class="wrap top-in">
@@ -314,6 +420,10 @@ footer{padding-block:1.5rem 2rem;color:var(--muted);font-size:.9rem}
       <svg class="ic-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg>
       <svg class="ic-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
       <span id="theme-t">Escuro</span>
+    </button>
+    <button id="account-btn" class="icon-btn account-btn" type="button" hidden aria-label="Sair da conta" title="Sair da conta">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h-6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/><path d="M10 12h10"/><path d="m16.5 8.5 3.5 3.5-3.5 3.5"/></svg>
+      <span class="who" id="account-who"></span><span>Sair</span>
     </button>
   </div>
 </header>
@@ -367,6 +477,21 @@ footer{padding-block:1.5rem 2rem;color:var(--muted);font-size:.9rem}
     </div>
 
     <div class="kpis" id="home-kpis"></div>
+
+    <div class="card" id="game-card">
+      <div class="game-head">
+        <h2>Sua jornada</h2>
+        <span class="muted" id="game-streak"></span>
+      </div>
+      <p class="game-level" id="game-level">Nível 1 · Moedinha curiosa</p>
+      <div class="game-xpbar" aria-hidden="true"><i id="game-xpfill" style="width:0%"></i></div>
+      <p class="muted" id="game-xptext" style="font-size:.92rem">0 XP</p>
+      <div class="game-grid">
+        <div class="game-box"><h3>Missões da semana</h3><div id="game-missions"></div></div>
+        <div class="game-box"><h3>Conquistas</h3><div class="badge-list" id="game-badges"></div></div>
+      </div>
+    </div>
+
 
     <div class="card">
       <div class="card-head"><h2>Onde está seu dinheiro</h2><a href="#locais">Ver locais</a></div>
@@ -731,11 +856,10 @@ function validRec(r){return !!r&&typeof r.id==='string'&&(r.t==='in'||r.t==='out
 
 /* ---------- estado ---------- */
 var S={tx:[],acc:[],rec:[],cfg:{demoOff:false}};
-try{
-  var raw=JSON.parse(localStorage.getItem(LS));
-  if(raw&&Array.isArray(raw.tx)) S={tx:raw.tx.filter(validTx),acc:Array.isArray(raw.acc)?raw.acc.filter(validAcc):[],rec:Array.isArray(raw.rec)?raw.rec.filter(validRec):[],cfg:Object.assign({demoOff:false},raw.cfg)};
-}catch(e){}
-function persistLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+/* Versão com login: os dados vêm do banco (Postgres) pela API e não ficam
+   salvos no navegador, para outra conta no mesmo aparelho não ver nada. */
+try{localStorage.removeItem(LS)}catch(e){}
+function persistLocal(){}
 
 var DEMO_ROWS=[
   [27,'in',520000,'Salário','Salário'],[57,'in',520000,'Salário','Salário'],
@@ -783,90 +907,157 @@ function summ(L){
   return o;
 }
 
-/* ---------- sincronização ---------- */
-var dbc=null,uid=null,dirty={},dirtyCfg=false,writing=false,timer=null;
-function monthKey(d){return 'm-'+d.slice(0,7)}
-function markDirty(d){dirty[monthKey(d)]=true}
-function pending(){return Object.keys(dirty).length>0||dirtyCfg||writing||timer!==null}
-var SYNC_TXT={cloud:'Salvo na sua conta',saving:'Salvando…',connecting:'Conectando…',local:'Salvo só neste navegador'};
+/* ---------- conta, sincronização com o banco e gamificação ---------- */
+var currentUser=null, progress=null, dirtyCfg=false, writing=false, timer=null, saveQueued=false;
+function markDirty(d){}
+function pending(){return writing||timer!==null||saveQueued}
+var SYNC_TXT={cloud:'Salvo na sua conta',saving:'Salvando…',connecting:'Conectando…',local:'Sem conexão com o servidor'};
 function setSync(s){var p=$('#sync');p.dataset.s=s;$('#sync-t').textContent=SYNC_TXT[s]}
+function api(path,opts){
+  opts=opts||{};
+  return fetch(path,{method:opts.method||'GET',credentials:'same-origin',
+    headers:{'Content-Type':'application/json','X-Dindinladora':'1'},
+    body:opts.body?JSON.stringify(opts.body):undefined}).then(function(r){
+      return r.json().catch(function(){return {}}).then(function(data){
+        if(!r.ok){var e=new Error(data.error||'Algo deu errado. Tente de novo.');e.status=r.status;throw e}
+        return data;
+      });
+    });
+}
 function schedule(){
-  if(!dbc||!uid) return;
+  if(!currentUser) return;
   setSync('saving');
   clearTimeout(timer);
   timer=setTimeout(flush,700);
 }
-async function flush(){
+function flush(){
   timer=null;
-  if(writing){timer=setTimeout(flush,400);return}
+  if(!currentUser) return;
+  if(writing){saveQueued=true;return}
   writing=true;
-  var keys=Object.keys(dirty); dirty={};
-  var cfgNow=dirtyCfg; dirtyCfg=false;
-  try{
-    var col=dbc.collection('data/users/'+uid);
-    for(var i=0;i<keys.length;i++){
-      var k=keys[i];
-      var items=S.tx.filter(function(t){return monthKey(t.d)===k});
-      await col.doc(k).set({items:items});
-    }
-    if(cfgNow) await col.doc('cfg').set({demoOff:!!S.cfg.demoOff,acc:S.acc,rec:S.rec});
+  api('/api/state',{method:'PUT',body:S}).then(function(data){
     writing=false;
-    setSync(pending()?'saving':'cloud');
-  }catch(e){
-    writing=false;
-    keys.forEach(function(k){dirty[k]=true});
-    if(cfgNow) dirtyCfg=true;
-    setSync('local');
-    toast('Não consegui salvar na conta agora. Seus dados continuam neste navegador.');
-  }
-}
-function subscribe(){
-  var col=dbc.collection('data/users/'+uid);
-  var got=false,first=true;
-  setSync('connecting');
-  var to=setTimeout(function(){if(!got) setSync('local')},10000);
-  col.onSnapshot(function(snap){
-    if(snap.metadata.fromCache) return;
-    got=true; clearTimeout(to);
-    if(pending()&&!first) return;
-    var remote=[],cfg=null;
-    snap.docs.forEach(function(d){
-      var v=d.data()||{};
-      if(d.id==='cfg') cfg=v;
-      else if(/^m-\d{4}-\d{2}$/.test(d.id)&&Array.isArray(v.items)) v.items.forEach(function(t){if(validTx(t)) remote.push(t)});
+    if(data.progress) setProgress(data.progress);
+    (data.newlyUnlocked||[]).forEach(function(a){
+      toast('Conquista desbloqueada: '+a.title+' (+'+a.xp+' XP)');
     });
-    var ra=cfg&&Array.isArray(cfg.acc)?cfg.acc.filter(validAcc):[], rr=cfg&&Array.isArray(cfg.rec)?cfg.rec.filter(validRec):[];
-    if(first){
-      first=false;
-      var seen={}; remote.forEach(function(t){seen[t.id]=true});
-      var extra=S.tx.filter(function(t){return !seen[t.id]});
-      extra.forEach(function(t){markDirty(t.d)});
-      S.tx=remote.concat(extra);
-      var ha={},hr={};
-      ra.forEach(function(x){ha[x.id]=1}); rr.forEach(function(x){hr[x.id]=1});
-      var xa=S.acc.filter(function(x){return !ha[x.id]}), xr=S.rec.filter(function(x){return !hr[x.id]});
-      S.acc=ra.concat(xa); S.rec=rr.concat(xr);
-      if(cfg) S.cfg={demoOff:!!(cfg.demoOff||S.cfg.demoOff)};
-      if(xa.length||xr.length||(!cfg&&(S.cfg.demoOff||S.acc.length||S.rec.length))) dirtyCfg=true;
-    }else{
-      S.tx=remote; S.acc=ra; S.rec=rr;
-      if(cfg) S.cfg={demoOff:!!cfg.demoOff};
-    }
-    catchUp();
-    persistLocal(); render();
-    if(Object.keys(dirty).length||dirtyCfg){schedule()} else setSync('cloud');
-  },function(){setSync('local')});
+    if(saveQueued){saveQueued=false;schedule()} else setSync('cloud');
+  }).catch(function(e){
+    writing=false; saveQueued=false;
+    if(e.status===401){showAuth('Sua sessão expirou. Entre de novo para continuar.')}
+    else{setSync('local');toast('Não consegui salvar no banco agora. Confira a conexão e faça um lançamento para tentar de novo.')}
+  });
 }
-(async function initDb(){
-  try{
-    if(!window.claude||!window.claude.use) return;
-    var r=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
-    if(!r[0]||!r[1]) return;
-    var id=await r[1].id();
-    if(!id) return;
-    dbc=r[0]; uid=id; subscribe();
-  }catch(e){}
-})();
+function setProgress(p){progress=p;renderGame()}
+function renderGame(){
+  var card=$('#game-card'); if(!card) return;
+  var p=progress||{xp:0,level:1,levelTitle:'Moedinha curiosa',nextLevelXp:50,nextLevelTitle:'Guardadora iniciante',streak:0,missions:[],achievements:[]};
+  $('#game-level').textContent='Nível '+p.level+' · '+p.levelTitle;
+  var prevXp=p.level<=1?0:null;
+  var pct=p.nextLevelXp?Math.min(100,Math.round(p.xp/p.nextLevelXp*100)):100;
+  $('#game-xpfill').style.width=pct+'%';
+  $('#game-xptext').textContent=p.nextLevelXp
+    ? p.xp+' XP · faltam '+(p.nextLevelXp-p.xp)+' XP para o nível '+(p.level+1)+' ('+p.nextLevelTitle+')'
+    : p.xp+' XP · nível máximo, parabéns!';
+  $('#game-streak').textContent=p.streak>1?('Sequência de '+p.streak+' dias lançando'):'';
+  $('#game-missions').innerHTML=(p.missions||[]).map(function(m){
+    var w=m.goal?Math.round(m.current/m.goal*100):0;
+    return '<div class="mission"><div class="row"><span>'+esc(m.title)+(m.done?' · feito':'')+'</span><strong>'+m.current+'/'+m.goal+'</strong></div><div class="bar"><i style="width:'+w+'%"></i></div></div>';
+  }).join('')||'<p class="muted">Entre para ver suas missões.</p>';
+  var medal='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  $('#game-badges').innerHTML=(p.achievements||[]).map(function(a){
+    return '<div class="badge '+(a.unlocked?'on':'off')+'"><span class="medal">'+medal+'</span><span><strong>'+esc(a.title)+'</strong> · '+a.xp+' XP<small>'+esc(a.desc)+(a.unlocked?' · desbloqueada':'')+'</small></span></div>';
+  }).join('');
+}
+function applySession(data){
+  currentUser=data.user;
+  if(data.state){
+    S={tx:(data.state.tx||[]).filter(validTx),acc:(data.state.acc||[]).filter(validAcc),
+       rec:(data.state.rec||[]).filter(validRec),cfg:Object.assign({demoOff:false},data.state.cfg)};
+  }
+  if(data.progress) progress=data.progress;
+  $('#account-who').textContent=currentUser.name;
+  $('#account-btn').hidden=false;
+  $('#auth').hidden=true;
+  setSync('cloud');
+  catchUp();
+  route(); render(); renderGame();
+  if(pending()) schedule();
+}
+function showAuth(msg){
+  currentUser=null;
+  $('#account-btn').hidden=true;
+  $('#auth').hidden=false;
+  $('#auth-main').hidden=false; $('#auth-reset').hidden=true; $('#auth-recovery').hidden=true;
+  if(msg) $('#auth-err').textContent=msg;
+  setTimeout(function(){$('#auth-email').focus()},50);
+}
+function showRecovery(code,after){
+  $('#auth-main').hidden=true; $('#auth-reset').hidden=true; $('#auth-recovery').hidden=false;
+  $('#recovery-code').textContent=code;
+  $('#recovery-ok').onclick=function(){
+    $('#auth-recovery').hidden=true;
+    api('/api/me').then(applySession).catch(function(){showAuth('Entre com seu e-mail e senha.')});
+  };
+}
+var authMode='login';
+function setAuthMode(mode){
+  authMode=mode;
+  $('#tab-login').setAttribute('aria-selected',mode==='login'?'true':'false');
+  $('#tab-register').setAttribute('aria-selected',mode==='register'?'true':'false');
+  $('#field-name').hidden=mode!=='register';
+  $('#auth-submit').textContent=mode==='register'?'Criar minha conta':'Entrar';
+  $('#auth-password').setAttribute('autocomplete',mode==='register'?'new-password':'current-password');
+  $('#auth-err').textContent='';
+}
+$('#tab-login').addEventListener('click',function(){setAuthMode('login')});
+$('#tab-register').addEventListener('click',function(){setAuthMode('register')});
+$('#auth-forgot').addEventListener('click',function(){
+  $('#auth-main').hidden=true; $('#auth-reset').hidden=false;
+  $('#reset-email').value=$('#auth-email').value;
+});
+$('#reset-back').addEventListener('click',function(){
+  $('#auth-reset').hidden=true; $('#auth-main').hidden=false;
+});
+$('#auth-form').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var btn=$('#auth-submit'); btn.disabled=true;
+  $('#auth-err').textContent='Conectando… se o servidor estava dormindo, pode levar até 1 minuto.';
+  var body={email:$('#auth-email').value.trim(),password:$('#auth-password').value};
+  if(authMode==='register') body.name=$('#auth-name').value.trim();
+  api('/api/auth/'+authMode,{method:'POST',body:body}).then(function(data){
+    btn.disabled=false; $('#auth-password').value='';
+    if(data.recoveryCode) showRecovery(data.recoveryCode);
+    else return api('/api/me').then(applySession);
+  }).catch(function(e){
+    btn.disabled=false; $('#auth-err').textContent=e.message;
+  });
+});
+$('#reset-form').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var btn=$('#reset-submit'); btn.disabled=true;
+  $('#reset-err').textContent='Conectando…';
+  api('/api/auth/reset',{method:'POST',body:{
+    email:$('#reset-email').value.trim(),
+    recoveryCode:$('#reset-code').value.trim(),
+    password:$('#reset-password').value
+  }}).then(function(data){
+    btn.disabled=false; $('#reset-password').value='';
+    if(data.recoveryCode) showRecovery(data.recoveryCode);
+  }).catch(function(e){
+    btn.disabled=false; $('#reset-err').textContent=e.message;
+  });
+});
+$('#account-btn').addEventListener('click',function(){
+  api('/api/auth/logout',{method:'POST',body:{}}).catch(function(){}).then(function(){
+    S={tx:[],acc:[],rec:[],cfg:{demoOff:false}}; progress=null;
+    render(); renderGame(); showAuth('');
+    toast('Você saiu. Até logo!');
+  });
+});
+setSync('connecting');
+api('/api/me').then(applySession).catch(function(){setSync('local');showAuth('')});
+renderGame();
 
 function commit(){persistLocal();render();schedule()}
 
