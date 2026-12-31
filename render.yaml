@@ -1,0 +1,28 @@
+# Dindinladora no Render: um Web Service (Node) + um Postgres (SQL).
+# No painel do Render: New > Blueprint > conecte o repositório com estes arquivos.
+# ATENÇÃO: o Postgres gratuito (plan: free) expira 30 dias depois de criado
+# (com 14 dias de carência para fazer upgrade antes de apagar os dados).
+# Para manter o site no ar de verdade, troque o plan do banco para o menor
+# plano pago disponível no painel antes de vencer, ou aponte DATABASE_URL
+# para um Postgres externo permanente.
+services:
+  - type: web
+    name: dindinladora
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dindinladora-db
+          property: connectionString
+
+databases:
+  - name: dindinladora-db
+    databaseName: dindinladora
+    user: dindinladora
+    plan: free

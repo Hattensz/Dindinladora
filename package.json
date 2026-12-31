@@ -1,0 +1,1 @@
+{"dependencies":{"bcryptjs":"^3.0.2","express":"^4.21.2","pg":"^8.13.1"},"description":"Dindinladora com login, banco PostgreSQL e gamificação, pronta para o Render","engines":{"node":">=20"},"main":"server.js","name":"dindinladora","private":true,"scripts":{"start":"node server.js","test":"node test/smoke.js"},"version":"2.0.0"}
